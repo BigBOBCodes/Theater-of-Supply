@@ -3160,6 +3160,13 @@ TOS.CAMPAIGNS = [
     tag: 'TROPICAL ARCHIPELAGO, NAVAL SIEGES & ISLAND CAMPAIGN',
     desc: 'A vast oceanic theater featuring 14 fortified islands, deep sea channels, and strategic coral atolls. Coastal artillery batteries guard maritime straits, while guided-missile destroyers, cargo ships, and airborne paratrooper drops are vital to conquer the archipelago.',
     features: '14 ISLANDS · COASTAL GUN BATTERIES · MG NESTS · Naval Domination & Amphibious War'
+  },
+  {
+    id: 'random_theater',
+    name: '🎲 Random Generated Theater',
+    tag: 'FULLY PROCEDURAL SEEDED CAMPAIGN',
+    desc: 'Generates a brand-new random map every match from your Theater Seed! Random continents, straits, or archipelagos, random biomes (Temperate, Desert, Arctic), random rivers, and randomized base layouts.',
+    features: 'SEED-DRIVEN MAP · RANDOM LANDMASSES, BIOMES & BASES · Infinite Replayability'
   }
 ];
 
@@ -3332,6 +3339,7 @@ TOS.GameMap = class GameMap {
     if (this.campaignId === 'red_strait') this._genRedStrait(rng, noise1, noise2);
     else if (this.campaignId === 'scorched_basin') this._genScorchedBasin(rng, noise1, noise2);
     else if (this.campaignId === 'iron_atolls') this._genIronAtolls(rng, noise1, noise2);
+    else if (this.campaignId === 'random_theater') this._genRandomTheater(rng, noise1, noise2);
     else this._genIronCorridor(rng, noise1, noise2);
 
     this._markCoasts();
@@ -3679,6 +3687,230 @@ TOS.GameMap = class GameMap {
       [rCap, rCityN], [rCap, rCityS], [rCap, rPortC], [rCityN, rTankS], [rCityS, rPortC],
       [rTownN, rAirN], [rTownS, rAirS]
     ]) this._connectNodes(a, b, true, (a === bCap || b === bCap || a === rCap || b === rCap));
+  }
+
+  // CAMPAIGN 5: FULLY PROCEDURAL RANDOM GENERATED THEATER (Driven 100% by Theater Seed!)
+  _genRandomTheater(rng, n1, n2) {
+    const T = TOS.TERRAIN;
+    const styles = ['continental', 'strait', 'archipelago'];
+    const biomes = ['temperate', 'arid', 'arctic'];
+    const style = styles[Math.floor(rng() * styles.length)];
+    const biome = biomes[Math.floor(rng() * biomes.length)];
+    this.randomMeta = { style, biome };
+
+    const pickLandBiome = (h, ny) => {
+      if (biome === 'arid') {
+        if (h > 0.76) return T.MOUNTAIN;
+        if (h > 0.60 && h <= 0.68) return T.PLAINS;
+        if (h > 0.68 && h <= 0.76) return T.FOREST;
+        return T.DESERT;
+      } else if (biome === 'arctic') {
+        if (h > 0.72) return T.MOUNTAIN;
+        if (h > 0.50 && h <= 0.65) return T.FOREST;
+        return T.TUNDRA;
+      } else {
+        if (ny < 0.14 + (h - 0.5) * 0.08) return h > 0.56 ? T.MOUNTAIN : T.TUNDRA;
+        if (h > 0.74) return T.MOUNTAIN;
+        if (h > 0.51) return T.FOREST;
+        return T.PLAINS;
+      }
+    };
+
+    const islandSpecs = [];
+    if (style === 'continental') {
+      const seaBase = 0.80 + rng() * 0.08;
+      for (let y = 0; y < this.rows; y++) {
+        for (let x = 0; x < this.cols; x++) {
+          const nx = x / this.cols, ny = y / this.rows;
+          const h = n1(nx, ny) * 0.62 + n2((nx * 1.9) % 1, (ny * 1.9) % 1) * 0.38;
+          if (ny > seaBase + (h - 0.5) * 0.14) { this.setTerrain(x, y, T.OCEAN); continue; }
+          this.setTerrain(x, y, pickLandBiome(h, ny));
+        }
+      }
+      const riverCount = 2 + Math.floor(rng() * 2); // 2 or 3 random meandering rivers
+      for (let r = 0; r < riverCount; r++) {
+        const frac = (r + 1) / (riverCount + 1) + (rng() - 0.5) * 0.09;
+        this._carveRiver(Math.floor(this.cols * TOS.UTILS.clamp(frac, 0.22, 0.78)), rng, 0, Math.floor(this.rows * (seaBase + 0.05)));
+      }
+    } else if (style === 'strait') {
+      const westMax = 0.25 + rng() * 0.06;
+      const eastMin = 0.75 - rng() * 0.06;
+      const midIslCount = 3 + Math.floor(rng() * 3); // 3..5 random central islands
+      for (let k = 0; k < midIslCount; k++) {
+        islandSpecs.push({
+          cx: 0.40 + rng() * 0.20,
+          cy: 0.16 + ((k + 0.5) / midIslCount) * 0.68 + (rng() - 0.5) * 0.07,
+          rx: 0.055 + rng() * 0.032,
+          ry: 0.075 + rng() * 0.045
+        });
+      }
+      for (let y = 0; y < this.rows; y++) {
+        for (let x = 0; x < this.cols; x++) {
+          const nx = x / this.cols, ny = y / this.rows;
+          const h = n1(nx, ny) * 0.60 + n2((nx * 2.0) % 1, (ny * 2.0) % 1) * 0.40;
+          const onWest = nx < westMax + (h - 0.5) * 0.08 && ny > 0.06 && ny < 0.94;
+          const onEast = nx > eastMin + (h - 0.5) * 0.08 && ny > 0.06 && ny < 0.94;
+          let onIsl = false;
+          for (const isl of islandSpecs) {
+            const d = Math.hypot((nx - isl.cx) / isl.rx, (ny - isl.cy) / isl.ry);
+            if (d < 1.0 + (h - 0.5) * 0.42) { onIsl = true; break; }
+          }
+          if (!onWest && !onEast && !onIsl) { this.setTerrain(x, y, T.OCEAN); continue; }
+          this.setTerrain(x, y, pickLandBiome(h, ny));
+        }
+      }
+    } else {
+      // Archipelago: West Homeland + East Homeland + 6..8 scattered random islands!
+      islandSpecs.push({ cx: 0.14 + rng() * 0.03, cy: 0.44 + rng() * 0.12, rx: 0.105, ry: 0.27, side: 'blue' });
+      islandSpecs.push({ cx: 0.86 - rng() * 0.03, cy: 0.44 + rng() * 0.12, rx: 0.105, ry: 0.27, side: 'red' });
+      const midCount = 7 + Math.floor(rng() * 3);
+      for (let k = 0; k < midCount; k++) {
+        const colFrac = 0.28 + ((k % 3) / 2) * 0.44 + (rng() - 0.5) * 0.07;
+        const rowFrac = 0.18 + (Math.floor(k / 3) / Math.max(1, Math.ceil(midCount / 3) - 1)) * 0.64 + (rng() - 0.5) * 0.09;
+        islandSpecs.push({
+          cx: TOS.UTILS.clamp(colFrac, 0.26, 0.74),
+          cy: TOS.UTILS.clamp(rowFrac, 0.15, 0.85),
+          rx: 0.055 + rng() * 0.03,
+          ry: 0.075 + rng() * 0.04,
+          side: 'neutral'
+        });
+      }
+      for (let y = 0; y < this.rows; y++) {
+        for (let x = 0; x < this.cols; x++) {
+          const nx = x / this.cols, ny = y / this.rows;
+          const h = n1(nx, ny) * 0.58 + n2((nx * 2.1) % 1, (ny * 2.1) % 1) * 0.42;
+          let onLand = false;
+          for (const isl of islandSpecs) {
+            const d = Math.hypot((nx - isl.cx) / isl.rx, (ny - isl.cy) / isl.ry);
+            if (d < 1.0 + (h - 0.5) * 0.36) { onLand = true; break; }
+          }
+          if (!onLand) { this.setTerrain(x, y, T.OCEAN); continue; }
+          this.setTerrain(x, y, pickLandBiome(h, ny));
+        }
+      }
+    }
+
+    // Helper: pick a clean random inland dry tile within [minX..maxX, minY..maxY] well-spaced from existing nodes
+    const usedNames = new Set();
+    const prefixes = ['Iron', 'Storm', 'Falcon', 'Frost', 'Red', 'Cobalt', 'Vanguard', 'Atlas', 'Kestrel', 'Titan', 'Apex', 'Valor', 'Aegis', 'Granite', 'Osprey', 'Bastion', 'Sable', 'Trident', 'Horizon', 'Summit', 'Shadow', 'Crater', 'Delta', 'Amber', 'Obsidian', 'Gale', 'Vector', 'Cinder', 'Pinnacle', 'Anchor'];
+    const suffixes = {
+      CAPITAL: ['Command', 'Metro', 'Citadel', 'HQ'],
+      CITY: ['City', 'Heights', 'Crossing', 'Prime', 'Hold'],
+      TOWN: ['Outpost', 'Ridge', 'Junction', 'Valley', 'Post'],
+      ARMOR_BASE: ['Armor Base', 'Tank Depot', 'Panzer Yard'],
+      AIRBASE: ['Airbase', 'Airfield', 'Wing Strip'],
+      PORT: ['Port', 'Harbor', 'Naval Base']
+    };
+    const nextName = (type) => {
+      const sufs = suffixes[type] || ['Sector'];
+      for (let tries = 0; tries < 40; tries++) {
+        const nm = prefixes[Math.floor(rng() * prefixes.length)] + ' ' + sufs[Math.floor(rng() * sufs.length)];
+        if (!usedNames.has(nm)) { usedNames.add(nm); return nm; }
+      }
+      const fb = `Sector ${usedNames.size + 1}`;
+      usedNames.add(fb);
+      return fb;
+    };
+
+    const isDryInland = (tx, ty, pad = 2) => {
+      if (tx < 6 || tx >= this.cols - 6 || ty < 6 || ty >= this.rows - 6) return false;
+      for (let dy = -pad; dy <= pad; dy++) {
+        for (let dx = -pad; dx <= pad; dx++) {
+          const t = this.getTerrain(tx + dx, ty + dy);
+          if (t === T.OCEAN || t === T.COAST || t === T.RIVER) return false;
+        }
+      }
+      return true;
+    };
+
+    const placeHub = (type, owner, minXF, maxXF, minYF, maxYF, hasRail, minDistTiles = 13) => {
+      const minX = Math.max(7, Math.floor(this.cols * minXF));
+      const maxX = Math.min(this.cols - 8, Math.floor(this.cols * maxXF));
+      const minY = Math.max(7, Math.floor(this.rows * minYF));
+      const maxY = Math.min(this.rows - 8, Math.floor(this.rows * maxYF));
+
+      for (const pad of [2, 1]) {
+        for (let tries = 0; tries < 90; tries++) {
+          const tx = minX + Math.floor(rng() * Math.max(1, maxX - minX + 1));
+          const ty = minY + Math.floor(rng() * Math.max(1, maxY - minY + 1));
+          if (type !== 'PORT' && !isDryInland(tx, ty, pad)) continue;
+          if (type === 'PORT' && this.getTerrain(tx, ty) === T.OCEAN) continue;
+          const tooClose = this.nodes.some(n => Math.hypot(n.tx - tx, n.ty - ty) < minDistTiles);
+          if (tooClose) continue;
+          return this._addNode(nextName(type), type, owner, tx, ty, hasRail);
+        }
+      }
+      // Fallback sweep inside band
+      for (let ty = minY; ty <= maxY; ty += 2) {
+        for (let tx = minX; tx <= maxX; tx += 2) {
+          if (type !== 'PORT' && !isDryInland(tx, ty, 1)) continue;
+          if (this.nodes.some(n => Math.hypot(n.tx - tx, n.ty - ty) < 8)) continue;
+          return this._addNode(nextName(type), type, owner, tx, ty, hasRail);
+        }
+      }
+      return null;
+    };
+
+    // Place randomized WEST (Blue NATO) forces
+    const wMax = style === 'continental' ? 0.34 : 0.24;
+    const eMin = style === 'continental' ? 0.66 : 0.76;
+    placeHub('CAPITAL', 'blue', 0.07, 0.15, 0.32, 0.68, true, 12);
+    placeHub('CITY', 'blue', 0.09, wMax, 0.14, 0.44, true, 12);
+    placeHub('CITY', 'blue', 0.09, wMax, 0.56, 0.84, true, 12);
+    placeHub('ARMOR_BASE', 'blue', 0.12, wMax, 0.18, 0.52, false, 10);
+    placeHub('ARMOR_BASE', 'blue', 0.12, wMax, 0.48, 0.82, false, 10);
+    placeHub('AIRBASE', 'blue', 0.07, wMax, 0.14, 0.46, false, 10);
+    placeHub('AIRBASE', 'blue', 0.07, wMax, 0.54, 0.84, false, 10);
+    placeHub('TOWN', 'blue', 0.14, wMax, 0.16, 0.82, true, 9);
+    placeHub('PORT', 'blue', 0.08, wMax, 0.20, 0.88, true, 9);
+
+    // Place randomized EAST (Red OPFOR) forces
+    placeHub('CAPITAL', 'red', 0.85, 0.93, 0.32, 0.68, true, 12);
+    placeHub('CITY', 'red', eMin, 0.91, 0.14, 0.44, true, 12);
+    placeHub('CITY', 'red', eMin, 0.91, 0.56, 0.84, true, 12);
+    placeHub('ARMOR_BASE', 'red', eMin, 0.88, 0.18, 0.52, false, 10);
+    placeHub('ARMOR_BASE', 'red', eMin, 0.88, 0.48, 0.82, false, 10);
+    placeHub('AIRBASE', 'red', eMin, 0.93, 0.14, 0.46, false, 10);
+    placeHub('AIRBASE', 'red', eMin, 0.93, 0.54, 0.84, false, 10);
+    placeHub('TOWN', 'red', eMin, 0.86, 0.16, 0.82, true, 9);
+    placeHub('PORT', 'red', eMin, 0.92, 0.20, 0.88, true, 9);
+
+    // Place randomized CONTESTED MIDDLE (Neutral) strategic hubs
+    placeHub('CITY', 'neutral', 0.36, 0.64, 0.14, 0.42, true, 11);
+    placeHub('CITY', 'neutral', 0.36, 0.64, 0.52, 0.82, true, 11);
+    placeHub('ARMOR_BASE', 'neutral', 0.34, 0.66, 0.20, 0.78, false, 10);
+    placeHub('AIRBASE', 'neutral', 0.34, 0.66, 0.18, 0.80, false, 10);
+    placeHub('TOWN', 'neutral', 0.32, 0.52, 0.18, 0.82, true, 9);
+    placeHub('TOWN', 'neutral', 0.48, 0.68, 0.18, 0.82, true, 9);
+    if (style !== 'continental') {
+      placeHub('PORT', 'neutral', 0.36, 0.64, 0.20, 0.80, true, 10);
+    }
+
+    // Auto-connect nearby hubs on the same landmass (or across rivers on continental maps) with clean roads, rails & bridges!
+    for (let i = 0; i < this.nodes.length; i++) {
+      const a = this.nodes[i];
+      const neighbors = this.nodes
+        .filter((b, j) => j !== i && Math.hypot(b.tx - a.tx, b.ty - a.ty) < (style === 'continental' ? 42 : 26))
+        .sort((u, v) => Math.hypot(u.tx - a.tx, u.ty - a.ty) - Math.hypot(v.tx - a.tx, v.ty - a.ty))
+        .slice(0, 2);
+      for (const b of neighbors) {
+        if (a.id > b.id) continue;
+        // Skip connecting across ocean water on strait/archipelago maps
+        if (style !== 'continental') {
+          let hitsOcean = false;
+          const steps = 16;
+          for (let s = 1; s < steps; s++) {
+            const mx = Math.round(a.tx + (b.tx - a.tx) * (s / steps));
+            const my = Math.round(a.ty + (b.ty - a.ty) * (s / steps));
+            const mt = this.getTerrain(mx, my);
+            if (mt === T.OCEAN || mt === T.COAST) { hitsOcean = true; break; }
+          }
+          if (hitsOcean) continue;
+        }
+        const useRail = !!(a.hasRail && b.hasRail && (a.type === 'CAPITAL' || b.type === 'CAPITAL' || a.type === 'CITY' || b.type === 'CITY'));
+        this._connectNodes(a, b, true, useRail);
+      }
+    }
   }
 
   _carveRiver(startX, rng, startY, endY) {
@@ -17003,6 +17235,8 @@ TOS.UIController = class UIController {
 
     $('btnRandomSeed').onclick = () => {
       $('inputSeed').value = 'OP-' + Math.floor(10000 + Math.random() * 89999);
+      this.selectedCampaignId = 'random_theater';
+      this._renderCampaignCards();
     };
     $('btnStartCampaign').onclick = () => {
       const diff = $('selectDifficulty').value;
@@ -21346,7 +21580,8 @@ TOS.GameEngine = class GameEngine {
     this.ui.refreshHUD();
 
     const camp = TOS.CAMPAIGNS.find(c => c.id === campaignId) || TOS.CAMPAIGNS[0];
-    this.ui.pushEvent(`Campaign Launched: ${camp.name} (${this.map.cols}×${this.map.rows} Huge Theater)`, 'success', blueCap.x, blueCap.y);
+    const randTag = this.map.randomMeta ? ` · ${this.map.randomMeta.style.toUpperCase()} / ${this.map.randomMeta.biome.toUpperCase()}` : '';
+    this.ui.pushEvent(`Campaign Launched: ${camp.name} · Seed: ${this.map.seedStr}${randTag}`, 'success', blueCap.x, blueCap.y);
     this.ui.pushEvent('INTEL BRIEFING: All enemy forces & bases are SECRET! Send Recon Drones, AWACS & Scouts to relay targets back to your bases.', 'info');
 
     if (this.autoSaveInterval > 0) this.triggerRollingAutoSave('Campaign Start');
