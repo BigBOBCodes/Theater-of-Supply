@@ -333,6 +333,102 @@ html, body {
   color: #94a3b8;
 }
 
+/* CUSTOM MATCH RULES MODAL */
+.custom-modal {
+  max-width: 920px;
+  width: 95vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.custom-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.custom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+.custom-card {
+  background: #0d1622;
+  border: 1px solid #1f3347;
+  border-radius: 6px;
+  padding: 11px 13px;
+}
+.custom-card h3 {
+  font-size: 12.5px;
+  color: #38bdf8;
+  margin-bottom: 8px;
+}
+.custom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.custom-row input[type="number"], .custom-row select {
+  background: #132030;
+  border: 1px solid #2c435c;
+  color: #fff;
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  width: 118px;
+}
+.custom-row select { width: 145px; }
+.custom-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+.custom-units-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.custom-units-head h3 { margin-bottom: 0; }
+.custom-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.custom-unit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px;
+}
+.custom-unit-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #111d2c;
+  border: 1px solid #24384e;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 11px;
+  color: #e2e8f0;
+  cursor: pointer;
+  user-select: none;
+}
+.custom-unit-pill.disabled-unit {
+  opacity: 0.45;
+  border-color: #3f1d28;
+  text-decoration: line-through;
+}
+.custom-unit-pill input {
+  accent-color: #22c55e;
+  cursor: pointer;
+}
+
 /* MODE BANNER */
 .mode-banner {
   position: fixed;
@@ -2081,12 +2177,18 @@ html, body {
 
       <div class="campaign-options">
         <div class="opt-group">
-          <label for="selectDifficulty">OPFOR AI DOCTRINE</label>
-          <select id="selectDifficulty">
-            <option value="standard" selected>Standard Tactical AI (Force-Preserving &amp; Combined Arms)</option>
-            <option value="hard">Hard Commander (Heavy Artillery, Bombing &amp; Flanks)</option>
-            <option value="relaxed">Relaxed Logistics (Slower Burn &amp; Pacing)</option>
-          </select>
+          <label for="selectDifficulty">OPFOR AI DOCTRINE / MODE</label>
+          <div class="seed-row">
+            <select id="selectDifficulty">
+              <option value="relaxed">Relaxed Logistics (Slower Burn &amp; Pacing)</option>
+              <option value="standard" selected>Standard Tactical AI (Combined Arms)</option>
+              <option value="hard">Hard Commander (Heavy Armor &amp; Artillery)</option>
+              <option value="brutal">🔥 Brutal General (Relentless Economy &amp; Waves)</option>
+              <option value="nightmare">💀 Nightmare Supreme (Extreme AI &amp; Massive Armies)</option>
+              <option value="custom">⚙ Custom Mode (Points, Money/Min &amp; Troops)</option>
+            </select>
+            <button id="btnOpenCustomRules" class="mini-btn" title="Configure Custom Match Rules (Points, Money/Min & Allowed Troops)">⚙</button>
+          </div>
         </div>
         <div class="opt-group">
           <label for="inputSeed">THEATER SEED (Optional)</label>
@@ -2168,6 +2270,112 @@ html, body {
       <div class="modal-footer-bar">
         <button id="btnReturnMainMenu" class="hud-btn danger">EXIT TO CAMPAIGN SELECT</button>
         <button id="btnModalGuide" class="hud-btn">OPEN FIELD MANUAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM MATCH RULES MODAL (POINTS, MONEY/MIN, AI & ALLOWED TROOPS) -->
+  <div id="customRulesModalOverlay" class="modal-overlay hidden">
+    <div class="modal-card custom-modal">
+      <div class="modal-header">
+        <div>
+          <h2>⚙ CUSTOM MATCH RULES &amp; SANDBOX SETUP</h2>
+          <p class="muted-txt">Customize point caps, money per minute, starting funds, AI difficulty, supply burn, and which troops are allowed!</p>
+        </div>
+        <button id="btnCloseCustomRules" class="mini-btn">✕ CANCEL</button>
+      </div>
+
+      <div class="custom-body">
+        <div class="custom-grid">
+          <div class="custom-card">
+            <h3>🤖 AI &amp; Supply Settings</h3>
+            <div class="custom-row">
+              <label for="crAiTier">OPFOR AI Brain:</label>
+              <select id="crAiTier">
+                <option value="relaxed">Relaxed Logistics</option>
+                <option value="standard">Standard Tactical AI</option>
+                <option value="hard" selected>Hard Commander</option>
+                <option value="brutal">🔥 Brutal General</option>
+                <option value="nightmare">💀 Nightmare Supreme</option>
+              </select>
+            </div>
+            <div class="custom-row">
+              <label for="crSupplyBurn">Supply Drain Speed:</label>
+              <select id="crSupplyBurn">
+                <option value="0.5">0.5× (Forgiving)</option>
+                <option value="1.0" selected>1.0× (Standard)</option>
+                <option value="1.5">1.5× (Harsh Logistics)</option>
+                <option value="2.0">2.0× (Extreme Attrition)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="custom-card">
+            <h3>⚖ Troop Point Cap</h3>
+            <div class="custom-row">
+              <label for="crUsePointCap">Enable Point Cap:</label>
+              <input id="crUsePointCap" type="checkbox" checked />
+            </div>
+            <div class="custom-row">
+              <label for="crBluePoints">Your (NATO) Max Points:</label>
+              <input id="crBluePoints" type="number" min="50" max="5000" step="25" value="500" />
+            </div>
+            <div class="custom-row">
+              <label for="crRedPoints">Enemy (OPFOR) Max Points:</label>
+              <input id="crRedPoints" type="number" min="50" max="5000" step="25" value="500" />
+            </div>
+          </div>
+
+          <div class="custom-card">
+            <h3>💰 Starting Credits &amp; Money / Minute</h3>
+            <div class="custom-row">
+              <label for="crBlueStart">Your Starting Money ($):</label>
+              <input id="crBlueStart" type="number" min="0" max="100000" step="500" value="4500" />
+            </div>
+            <div class="custom-row">
+              <label for="crRedStart">Enemy Starting Money ($):</label>
+              <input id="crRedStart" type="number" min="0" max="100000" step="500" value="10500" />
+            </div>
+            <div class="custom-row">
+              <label for="crBlueBonusMin">Your Bonus Money / Min ($):</label>
+              <input id="crBlueBonusMin" type="number" min="0" max="20000" step="100" value="0" />
+            </div>
+            <div class="custom-row">
+              <label for="crRedBonusMin">Enemy Bonus Money / Min ($):</label>
+              <input id="crRedBonusMin" type="number" min="0" max="20000" step="100" value="0" />
+            </div>
+            <div class="custom-row">
+              <label for="crBlueIncomeMult">Your Base Income Mult:</label>
+              <input id="crBlueIncomeMult" type="number" min="0.25" max="10" step="0.25" value="1.0" />
+            </div>
+            <div class="custom-row">
+              <label for="crRedIncomeMult">Enemy Base Income Mult:</label>
+              <input id="crRedIncomeMult" type="number" min="0.25" max="10" step="0.25" value="2.0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="custom-card" style="margin-top:10px;">
+          <div class="custom-units-head">
+            <h3>🪖 Allowed Troops &amp; Unit Roster (Applies to Both Sides)</h3>
+            <div class="custom-presets">
+              <button type="button" class="mini-btn" data-cr-preset="all">All Units</button>
+              <button type="button" class="mini-btn" data-cr-preset="ground">Ground War Only</button>
+              <button type="button" class="mini-btn" data-cr-preset="ww1">Infantry &amp; Artillery</button>
+              <button type="button" class="mini-btn" data-cr-preset="armor">Armored Blitz</button>
+              <button type="button" class="mini-btn" data-cr-preset="nosuper">No Superweapons</button>
+            </div>
+          </div>
+          <div id="crUnitsGrid" class="custom-unit-grid"></div>
+        </div>
+      </div>
+
+      <div class="tut-footer">
+        <span id="crSummaryTxt" class="tut-step-counter">All 29 unit types enabled</span>
+        <div style="display:flex;gap:8px;">
+          <button id="btnResetCustomRules" class="hud-btn">↺ RESET DEFAULTS</button>
+          <button id="btnApplyCustomRules" class="hud-btn primary">✓ APPLY CUSTOM RULES</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2436,6 +2644,7 @@ html, body {
   </div>
 
   <script>
+// === audio.js ===
 // THEATER OF SUPPLY v5 — Synthesized Tactical Web Audio Engine (Zero External Files)
 window.TOS = window.TOS || {};
 
@@ -2566,6 +2775,7 @@ TOS.AudioEngine = class AudioEngine {
 
 </script>
   <script>
+// === config.js ===
 // THEATER OF SUPPLY v6 — Tactical Pause, Tank Bases, All Forward Base Types, Barge Bridges & Stronger Trenches
 window.TOS = window.TOS || {};
 
@@ -2812,6 +3022,60 @@ TOS.CONFIG = {
   CRATE_LIFETIME: 180
 };
 
+// Escalating AI Doctrine Profiles (Relaxed -> Standard -> Hard -> Brutal -> Nightmare)
+TOS.DIFFICULTY_PROFILES = {
+  relaxed: {
+    id: 'relaxed', label: 'Relaxed Logistics',
+    blueStartCredits: 6000, redStartCredits: 4800,
+    blueIncomeMult: 1.10, redIncomeMult: 0.95,
+    supplyBurnMult: 0.65,
+    thinkSec: 2.8, defenseSec: 6.0, waveSec: 28, bombSec: 95, airAssaultSec: 110, fortifySec: 36,
+    capLimit: 90, maxProdBursts: 2, assaultSize: 16, bomberWave: 2,
+    redPointCap: 420,
+    targets: { trucks: 6, eng: 4, sct: 4, ftr: 5, bmb: 3, str: 1, mbt: 18, inf: 18, ifv: 12, sam: 7, art: 6, hart: 2, asw: 2, ddg: 4, cg: 2, sub: 2 }
+  },
+  standard: {
+    id: 'standard', label: 'Standard Tactical AI',
+    blueStartCredits: 4500, redStartCredits: 7200,
+    blueIncomeMult: 1.0, redIncomeMult: 1.55,
+    supplyBurnMult: 1.0,
+    thinkSec: 1.6, defenseSec: 4.5, waveSec: 16, bombSec: 52, airAssaultSec: 68, fortifySec: 28,
+    capLimit: 165, maxProdBursts: 5, assaultSize: 20, bomberWave: 3,
+    redPointCap: 500,
+    targets: { trucks: 9, eng: 5, sct: 5, ftr: 7, bmb: 4, str: 2, mbt: 26, inf: 22, ifv: 16, sam: 10, art: 10, hart: 4, asw: 3, ddg: 6, cg: 3, sub: 3 }
+  },
+  hard: {
+    id: 'hard', label: 'Hard Commander',
+    blueStartCredits: 4500, redStartCredits: 10500,
+    blueIncomeMult: 1.0, redIncomeMult: 2.15,
+    supplyBurnMult: 1.05,
+    thinkSec: 1.15, defenseSec: 2.8, waveSec: 10.5, bombSec: 34, airAssaultSec: 44, fortifySec: 20,
+    capLimit: 220, maxProdBursts: 6, assaultSize: 28, bomberWave: 5,
+    redPointCap: 640,
+    targets: { trucks: 12, eng: 7, sct: 7, ftr: 10, bmb: 5, str: 3, mbt: 36, inf: 30, ifv: 22, sam: 14, art: 14, hart: 7, asw: 5, ddg: 8, cg: 5, sub: 4 }
+  },
+  brutal: {
+    id: 'brutal', label: 'Brutal General',
+    blueStartCredits: 4200, redStartCredits: 15000,
+    blueIncomeMult: 0.95, redIncomeMult: 2.75,
+    supplyBurnMult: 1.15,
+    thinkSec: 0.85, defenseSec: 2.0, waveSec: 7.5, bombSec: 24, airAssaultSec: 32, fortifySec: 15,
+    capLimit: 280, maxProdBursts: 8, assaultSize: 36, bomberWave: 6,
+    redPointCap: 780,
+    targets: { trucks: 14, eng: 9, sct: 8, ftr: 14, bmb: 7, str: 5, mbt: 48, inf: 38, ifv: 28, sam: 18, art: 18, hart: 10, asw: 6, ddg: 10, cg: 6, sub: 6 }
+  },
+  nightmare: {
+    id: 'nightmare', label: 'Nightmare Supreme Commander',
+    blueStartCredits: 3800, redStartCredits: 22000,
+    blueIncomeMult: 0.90, redIncomeMult: 3.50,
+    supplyBurnMult: 1.25,
+    thinkSec: 0.65, defenseSec: 1.5, waveSec: 5.5, bombSec: 18, airAssaultSec: 24, fortifySec: 12,
+    capLimit: 340, maxProdBursts: 10, assaultSize: 44, bomberWave: 8,
+    redPointCap: 950,
+    targets: { trucks: 16, eng: 10, sct: 10, ftr: 18, bmb: 9, str: 7, mbt: 60, inf: 46, ifv: 34, sam: 22, art: 22, hart: 13, asw: 8, ddg: 12, cg: 8, sub: 8 }
+  }
+};
+
 TOS.GROUP_COLORS = ['#c084fc', '#38bdf8', '#4ade80', '#fbbf24', '#fb7185', '#2dd4bf', '#f97316', '#a3e635'];
 
 // Modern / Near-Future Combined-Arms 20-Unit Roster (Includes ARMOR_BASE Tank Bases!)
@@ -2943,13 +3207,13 @@ TOS.UNIT_TYPES = {
   DRN: {
     code: 'DRN', name: 'High-Altitude Recon UAV', squadLabel: 'Drones', maxSquad: 2, qbCat: 'support',
     domain: 'air', facility: ['AIRBASE'],
-    cost: 145, hp: 220, speed: 46, vision: 560, range: 0,
+    cost: 145, hp: 240, speed: 46, vision: 560, range: 0,
     damage: 0, fireRate: 0, ammoCost: 0, maxFuel: 180, maxAmmo: 0, fuelBurn: 0.24,
     isRecon: true, isReconSpotter: true, spotsStealth: true, canLoiter: true,
-    highAltitude: true, altitude: 'high', highAltEvasion: 0.45,
+    highAltitude: true, altitude: 'high', highAltEvasion: 0.65,
     vs: { infantry: 0, armor: 0, air: 0, naval: 0, structure: 0 },
     armorClass: 'air',
-    desc: 'STRATOSPHERIC STEALTH RECON UAV (220 HP, 45% evasion). Spots bases/structures well, but only 10% chance per scan to spot small troops (use AWACS Recon Aircraft for reliable troop detection). Invisible without EWS!'
+    desc: 'STRATOSPHERIC STEALTH RECON UAV (240 HP, 65% missile evasion, -50% high-alt hit dmg). Invisible without active EWS (deployed EWR 620m / airborne AWACS 560m); spots bases well but only 10% chance per scan to spot small troops.'
   },
 
   // === AIR COMBAT & BOMBING CAMPAIGNS ===
@@ -3217,6 +3481,7 @@ TOS.UTILS = {
 
 </script>
   <script>
+// === map.js ===
 // THEATER OF SUPPLY v6 — Clean Unified Bridges, Barge Bridges, Tank Bases, All Forward Bases & Snapping Trenches
 window.TOS = window.TOS || {};
 
@@ -5671,11 +5936,13 @@ TOS.GameMap = class GameMap {
   isAirUnitDetectedBy(faction, units, airUnit) {
     // High-altitude stealth surveillance UAVs (DRN) cruise in the stratosphere with a tiny radar cross-section:
     // Completely invisible to all ground troops, bases, ships, and AA — ONLY detectable inside an active
-    // Early Warning System's tighter high-altitude drone tracking envelope (EWR 620m / AWACS 560m)!
+    // Early Warning System's tighter high-altitude drone tracking envelope (deployed EWR 620m / airborne AWACS 560m)!
     if (airUnit.spec.highAltitude && airUnit.state !== 'parked') {
       for (const u of units) {
         if (u.dead || u.faction !== faction) continue;
         if (!u.spec.isEarlyWarning) continue;
+        // Parked AWACS on the ground in a hangar is NOT an active airborne radar!
+        if (u.spec.domain === 'air' && u.state === 'parked') continue;
         const r = u.spec.droneRadarRange || (u.type === 'AWC' ? (TOS.CONFIG.AWC_DRONE_DETECT_RADIUS || 560) : (TOS.CONFIG.EWR_DRONE_DETECT_RADIUS || 620));
         if (r > 0 && TOS.UTILS.distSq(u.x, u.y, airUnit.x, airUnit.y) <= r * r) return true;
       }
@@ -5685,6 +5952,7 @@ TOS.GameMap = class GameMap {
     if (this.isVisibleTo(faction, airUnit.x, airUnit.y)) return true;
     for (const u of units) {
       if (u.dead || u.faction !== faction) continue;
+      if (u.spec.domain === 'air' && u.state === 'parked') continue;
       const r = u.spec.airRadarRange || 0;
       if (r > 0 && TOS.UTILS.distSq(u.x, u.y, airUnit.x, airUnit.y) <= r * r) return true;
     }
@@ -5797,6 +6065,7 @@ TOS.GameMap = class GameMap {
 
 </script>
   <script>
+// === units.js ===
 // THEATER OF SUPPLY v5 — Linked Formations, Air Sortie->Auto-RTB, Troop Airlift (Chinook/C-17) & Urban Combat
 window.TOS = window.TOS || {};
 
@@ -6828,7 +7097,9 @@ TOS.Unit = class Unit {
     if (this.patrolAlertCooldown > 0) this.patrolAlertCooldown = Math.max(0, this.patrolAlertCooldown - dt);
     if (this.type === 'HEL' || this.type === 'TRP' || this.type === 'CHK') this.rotorAngle += dt * (this.state === 'parked' ? 2.5 : 18);
 
-    const burnScale = game.difficulty === 'relaxed' ? 0.65 : 1.0;
+    const burnScale = (game && game.getEconomySettings)
+      ? game.getEconomySettings().supplyBurnMult
+      : (game.difficulty === 'relaxed' ? 0.65 : 1.0);
 
     // 1. Check friendly trench entrenchment
     if (spec.domain === 'land' && !spec.isLogistics) {
@@ -7030,6 +7301,8 @@ TOS.Unit = class Unit {
               const dSq = TOS.UTILS.distSq(scrambleBase.x, scrambleBase.y, e.x, e.y);
               if (dSq > interceptRSq) continue;
               if (!game.map.isAirUnitDetectedBy(this.faction, game.units, e)) continue;
+              // Never scramble an entire airbase onto 1 high-altitude drone (at most 1 interceptor per EWS-tracked drone!)
+              if (e.spec.highAltitude && game.units.some(ally => !ally.dead && ally.faction === this.faction && ally.targetUnitId === e.id)) continue;
               // Prioritize bombers & closer air threats!
               const effD = dSq * (e.spec.isBomber ? 0.55 : 1.0);
               if (effD < bestDistSq) { bestDistSq = effD; bestThreat = e; }
@@ -7322,17 +7595,22 @@ TOS.Unit = class Unit {
           this.orderRTB(game, false, !!this.repeatMission);
           return;
         }
-        // Track dynamic target unit if assigned
+        // Track dynamic target unit if assigned (DROP lock immediately if an enemy air unit slips off radar/EWS!)
         let tx = null, ty = null;
         if (this.targetUnitId) {
           const tgt = game.units.find(e => e.id === this.targetUnitId && !e.dead);
-          if (tgt) { tx = tgt.x; ty = tgt.y; }
+          const stillDetected = tgt && (
+            tgt.spec.domain !== 'air' || tgt.state === 'parked' ||
+            game.map.isAirUnitDetectedBy(this.faction, game.units, tgt)
+          );
+          if (tgt && stillDetected) { tx = tgt.x; ty = tgt.y; }
           else {
             this.targetUnitId = null;
-            // Fighter chain-intercept: check for another nearby enemy plane before RTBing!
+            // Fighter chain-intercept: check for another nearby DETECTED enemy plane before RTBing!
             if (this.type === 'FTR') {
               const nextAir = game.units.find(e =>
                 !e.dead && e.faction !== this.faction && e.spec.domain === 'air' && e.state !== 'parked' &&
+                !e.spec.highAltitude &&
                 TOS.UTILS.dist(this.x, this.y, e.x, e.y) <= 560 &&
                 game.map.isAirUnitDetectedBy(this.faction, game.units, e)
               );
@@ -7372,13 +7650,17 @@ TOS.Unit = class Unit {
           if (d > stopDist) {
             this._moveToward(tx, ty, dt, game, burnScale);
           } else if (this.type === 'FTR' && this.sortieTarget && !this.targetUnitId) {
-            // Check for nearby enemy aircraft OR enemy ships; if airspace is clear, hold CAP station instead of instantly abandoning!
-            const enemyThreat = game.units.find(e =>
-              !e.dead && e.faction !== this.faction &&
-              (e.spec.domain === 'air' || e.spec.domain === 'naval') &&
-              e.state !== 'parked' &&
-              TOS.UTILS.dist(this.x, this.y, e.x, e.y) < spec.range * 1.5
-            );
+            // Check for nearby DETECTED enemy aircraft OR surface ships (NEVER lock onto undetected stealth drones or submerged subs!)
+            const enemyThreat = game.units.find(e => {
+              if (e.dead || e.faction === this.faction || e.state === 'parked') return false;
+              if (TOS.UTILS.dist(this.x, this.y, e.x, e.y) >= spec.range * 1.5) return false;
+              if (e.spec.domain === 'air') return game.map.isAirUnitDetectedBy(this.faction, game.units, e);
+              if (e.spec.domain === 'naval') {
+                if (e.spec.isSubmarine && !e.surfaced) return false;
+                return game.map.isVisibleTo(this.faction, e.x, e.y);
+              }
+              return false;
+            });
             if (enemyThreat) this.targetUnitId = enemyThreat.id;
             else {
               this.capPatrol = true;
@@ -8016,6 +8298,7 @@ TOS.Unit = class Unit {
 
 </script>
   <script>
+// === intel.js ===
 // THEATER OF SUPPLY v7 — Symmetric Reconnaissance & Base Intel Relay Engine
 // Everything enemy starts 100% SECRET until spotted by Recon Air or Troops AND relayed back to a friendly Base!
 window.TOS = window.TOS || {};
@@ -8550,6 +8833,7 @@ TOS.IntelEngine = class IntelEngine {
 
 </script>
   <script>
+// === logistics.js ===
 // THEATER OF SUPPLY v3 — Supply Network Graph, Drawn Troop Supply Lines, FOB Auto-Shuttles & Trench Supply
 window.TOS = window.TOS || {};
 
@@ -8592,8 +8876,7 @@ TOS.LogisticsEngine = class LogisticsEngine {
     this.economy.red.totalFuel = 0;
     this.economy.red.totalAmmo = 0;
 
-    const diff = this.game.difficulty || 'standard';
-    const redEconMult = diff === 'hard' ? 2.05 : (diff === 'relaxed' ? 0.95 : 1.55);
+    const econCfg = this.game.getEconomySettings ? this.game.getEconomySettings() : { blueIncomeMult: 1.0, redIncomeMult: 1.55, blueBonusPerMin: 0, redBonusPerMin: 0 };
 
     for (const n of map.nodes) {
       if (n.owner === 'neutral') continue;
@@ -8602,13 +8885,21 @@ TOS.LogisticsEngine = class LogisticsEngine {
       const isCutOffFob = (n.isPlayerBuilt || n.type === 'DEPOT') && !n.connectedToSupply;
       const eff = isCutOffFob ? 0 : (n.damaged ? 0.30 : 1.0);
 
-      const mult = n.owner === 'red' ? redEconMult : 1.0;
+      const mult = n.owner === 'red' ? econCfg.redIncomeMult : econCfg.blueIncomeMult;
       const cRate = n.prodCredits * eff * mult;
       econ.incomeCredits += cRate;
       econ.credits += (cRate / 60) * dt;
 
       econ.totalFuel += n.fuel;
       econ.totalAmmo += n.ammo;
+    }
+    if (econCfg.blueBonusPerMin > 0) {
+      this.economy.blue.incomeCredits += econCfg.blueBonusPerMin;
+      this.economy.blue.credits += (econCfg.blueBonusPerMin / 60) * dt;
+    }
+    if (econCfg.redBonusPerMin > 0) {
+      this.economy.red.incomeCredits += econCfg.redBonusPerMin;
+      this.economy.red.credits += (econCfg.redBonusPerMin / 60) * dt;
     }
     this.advisorTimer -= dt;
     if (this.advisorTimer <= 0) {
@@ -8646,8 +8937,15 @@ TOS.LogisticsEngine = class LogisticsEngine {
     }
 
     // 2. Node Production, Auto-Repair, FOB Auto-Shuttles & Local Resupply
-    const diff = this.game.difficulty || 'standard';
-    const redEconMult = diff === 'hard' ? 2.05 : (diff === 'relaxed' ? 0.95 : 1.55);
+    const econCfg = this.game.getEconomySettings ? this.game.getEconomySettings() : { blueIncomeMult: 1.0, redIncomeMult: 1.55, blueBonusPerMin: 0, redBonusPerMin: 0 };
+    if (econCfg.blueBonusPerMin > 0) {
+      this.economy.blue.incomeCredits += econCfg.blueBonusPerMin;
+      this.economy.blue.credits += (econCfg.blueBonusPerMin / 60) * dt;
+    }
+    if (econCfg.redBonusPerMin > 0) {
+      this.economy.red.incomeCredits += econCfg.redBonusPerMin;
+      this.economy.red.credits += (econCfg.redBonusPerMin / 60) * dt;
+    }
     for (const n of map.nodes) {
       if (n.underAttackTimer > 0) n.underAttackTimer = Math.max(0, n.underAttackTimer - dt);
       if (n.owner === 'neutral') continue;
@@ -8656,7 +8954,7 @@ TOS.LogisticsEngine = class LogisticsEngine {
       const isCutOffFob = (n.isPlayerBuilt || n.type === 'DEPOT') && !n.connectedToSupply;
       const eff = isCutOffFob ? 0 : (n.damaged ? 0.30 : 1.0);
 
-      const mult = n.owner === 'red' ? redEconMult : 1.0;
+      const mult = n.owner === 'red' ? econCfg.redIncomeMult : econCfg.blueIncomeMult;
       const cRate = n.prodCredits * eff * mult;
       econ.incomeCredits += cRate;
       econ.credits += (cRate / 60) * dt;
@@ -11224,6 +11522,7 @@ TOS.LogisticsEngine = class LogisticsEngine {
 
 </script>
   <script>
+// === combat.js ===
 // THEATER OF SUPPLY v5 — Urban Siege Combat, Multi-Bomb Sorties -> Auto-RTB, EWR Air-Defense & Ballistics
 window.TOS = window.TOS || {};
 
@@ -12081,7 +12380,7 @@ TOS.CombatEngine = class CombatEngine {
       dmgMult = 1.65;
     }
     if (target.spec.highAltitude && target.state !== 'parked') {
-      dmgMult *= 0.65;
+      dmgMult *= 0.50;
     }
     // ASW Sub-Hunter acoustic decoys resist incoming submarine torpedoes (-45% dmg)!
     if (target.spec.subTorpResist && shooter && shooter.spec.isSubmarine) {
@@ -12360,6 +12659,7 @@ TOS.CombatEngine = class CombatEngine {
 
 </script>
   <script>
+// === ai.js ===
 // THEATER OF SUPPLY v15 — Formidable Combined-Arms OPFOR AI (Strict Engineer-Built FOBs, Supply Chain Rules, Active Counterattacks & Heavy Artillery)
 window.TOS = window.TOS || {};
 
@@ -12416,8 +12716,8 @@ TOS.AICommander = class AICommander {
     this.defenseTimer -= dt;
     if (this.thinkTimer > 0) return;
 
-    const diff = this.game.difficulty;
-    this.thinkTimer = diff === 'hard' ? 1.2 : (diff === 'relaxed' ? 2.8 : 1.6);
+    const prof = this.game.getDifficultyProfile ? this.game.getDifficultyProfile() : TOS.DIFFICULTY_PROFILES.standard;
+    this.thinkTimer = prof.thinkSec;
 
     const map = this.game.map;
     const econ = this.game.logistics.economy.red;
@@ -12425,8 +12725,9 @@ TOS.AICommander = class AICommander {
     const redUnits = this.game.units.filter(u => !u.dead && u.faction === 'red');
     if (redNodes.length === 0) return;
 
-    // Multi-burst war production (respects Base Under Attack spawning lock!)
-    const prodBursts = econ.credits > 2600 ? 5 : (econ.credits > 1400 ? 4 : (econ.credits > 650 ? 2 : 1));
+    // Multi-burst war production (scales up on Hard / Brutal / Nightmare; respects Base Under Attack lock & Custom Rules!)
+    const rawBursts = econ.credits > 4000 ? 10 : (econ.credits > 2600 ? 7 : (econ.credits > 1400 ? 4 : (econ.credits > 650 ? 2 : 1)));
+    const prodBursts = Math.min(prof.maxProdBursts || 5, rawBursts);
     for (let b = 0; b < prodBursts; b++) {
       const liveRed = this.game.units.filter(u => !u.dead && u.faction === 'red');
       this._manageProduction(redNodes, liveRed, econ);
@@ -12441,25 +12742,25 @@ TOS.AICommander = class AICommander {
 
     // Active Defense & Rapid Counterattack whenever player attacks Red bases or pushes into Red territory!
     if (this.defenseTimer <= 0) {
-      this.defenseTimer = diff === 'hard' ? 3.0 : 4.5;
+      this.defenseTimer = prof.defenseSec;
       this._manageActiveDefense(redUnits, redNodes);
     }
 
     // Coordinated Escorted Bombing Campaign
     if (this.bombCampaignTimer <= 0) {
-      this.bombCampaignTimer = diff === 'hard' ? 36 : (diff === 'relaxed' ? 95 : 52);
+      this.bombCampaignTimer = prof.bombSec;
       this._launchMassBombingCampaign(redUnits);
     }
 
     // OPFOR Airborne Flank Drop
     if (this.airAssaultTimer <= 0) {
-      this.airAssaultTimer = diff === 'hard' ? 48 : (diff === 'relaxed' ? 110 : 68);
+      this.airAssaultTimer = prof.airAssaultSec;
       this._launchAirborneFlank(redUnits, redNodes, econ);
     }
 
     // Multi-Axis Combined-Arms Push (Armor + IFV + Infantry + SAM + MLRS & Heavy Siege Artillery!)
     if (this.waveTimer <= 0) {
-      this.waveTimer = diff === 'hard' ? 11 : (diff === 'relaxed' ? 28 : 16);
+      this.waveTimer = prof.waveSec;
       this._launchTacticalCombinedArmsPush(redUnits, redNodes);
     }
   }
@@ -12475,9 +12776,18 @@ TOS.AICommander = class AICommander {
   }
 
   _manageProduction(redNodes, redUnits, econ) {
-    const diff = this.game.difficulty;
-    const capLimit = diff === 'hard' ? 220 : (diff === 'relaxed' ? 90 : 165);
+    const prof = this.game.getDifficultyProfile ? this.game.getDifficultyProfile() : TOS.DIFFICULTY_PROFILES.standard;
+    const tgt = prof.targets || TOS.DIFFICULTY_PROFILES.standard.targets;
+    const capLimit = prof.capLimit || 165;
     if (redUnits.length >= capLimit) return;
+
+    const allow = (code) => !this.game.isUnitTypeAllowed || this.game.isUnitTypeAllowed(code);
+    const tryBuild = (node, code) => {
+      if (!node || !allow(code)) return false;
+      const spec = TOS.UNIT_TYPES[code];
+      if (!spec || econ.credits < spec.cost) return false;
+      return !!this.game.produceUnitFromNode(node, code);
+    };
 
     // Respect Base Spawning Lock Under Attack!
     const safeNodes = redNodes.filter(n => !this.game.isNodeUnderAttack(n).locked);
@@ -12489,57 +12799,42 @@ TOS.AICommander = class AICommander {
     const airbases = safeNodes.filter(n => n.type === 'AIRBASE');
     const ports = safeNodes.filter(n => n.type === 'PORT');
     const railCities = cities.filter(n => n.hasRail);
-    const isMaritime = (this.game.map.campaignId === 'red_strait' || this.game.map.campaignId === 'iron_atolls');
+    const isMaritime = (this.game.map.campaignId === 'red_strait' || this.game.map.campaignId === 'iron_atolls' || (this.game.map.randomMeta && this.game.map.randomMeta.style !== 'continental'));
 
     // 1. Essential Logistics, Engineers & Recon Backbone
-    if (railCities.length >= 1 && this._countType(redUnits, 'TRN') < 3 && econ.credits >= 210) {
-      this.game.produceUnitFromNode(railCities[0], 'TRN'); return;
-    }
+    if (railCities.length >= 1 && this._countType(redUnits, 'TRN') < 3 && tryBuild(railCities[0], 'TRN')) return;
     const freeTrucks = redUnits.filter(u => u.type === 'TRK' && !u.isFobShuttle && !u.isLineShuttle).length;
-    if (towns.length > 0 && freeTrucks < (diff === 'hard' ? 12 : 9) && econ.credits >= 80) {
-      this.game.produceUnitFromNode(cities[0] || towns[0], 'TRK'); return;
-    }
-    if (ports.length >= 1 && this._countType(redUnits, 'CRG') < (isMaritime ? 4 : 2) && econ.credits >= 155) {
-      this.game.produceUnitFromNode(ports[0], 'CRG'); return;
-    }
-    if (towns.length > 0 && this._countType(redUnits, 'ENG') < (diff === 'hard' ? 7 : 5) && econ.credits >= 125) {
-      this.game.produceUnitFromNode(this._pickFrontSafeHub(towns), 'ENG'); return;
-    }
-    if (armorHubs.length > 0 && this._countType(redUnits, 'EWR') < 3 && econ.credits >= 240) {
-      this.game.produceUnitFromNode(this._pickFrontSafeHub(armorHubs), 'EWR'); return;
-    }
-    if (towns.length > 0 && this._countType(redUnits, 'SCT') < (diff === 'hard' ? 7 : 5) && econ.credits >= 115) {
-      this.game.produceUnitFromNode(this._pickFrontSafeHub(towns), 'SCT'); return;
-    }
+    if (towns.length > 0 && freeTrucks < tgt.trucks && tryBuild(cities[0] || towns[0], 'TRK')) return;
+    if (ports.length >= 1 && this._countType(redUnits, 'CRG') < (isMaritime ? 4 : 2) && tryBuild(ports[0], 'CRG')) return;
+    if (towns.length > 0 && this._countType(redUnits, 'ENG') < tgt.eng && tryBuild(this._pickFrontSafeHub(towns), 'ENG')) return;
+    if (armorHubs.length > 0 && this._countType(redUnits, 'EWR') < 3 && tryBuild(this._pickFrontSafeHub(armorHubs), 'EWR')) return;
+    if (towns.length > 0 && this._countType(redUnits, 'SCT') < tgt.sct && tryBuild(this._pickFrontSafeHub(towns), 'SCT')) return;
 
     // 2. Naval Warfare Fleet (ASW Sub-Hunters, Destroyers, Cruisers, Submarines!)
     if (ports.length > 0) {
       const p = ports[Math.floor(Math.random() * ports.length)];
-      const aswTarget = isMaritime ? (diff === 'hard' ? 5 : 3) : 2;
-      const ddgTarget = isMaritime ? (diff === 'hard' ? 8 : 6) : 3;
-      const cgTarget = isMaritime ? (diff === 'hard' ? 5 : 3) : 1;
-      const subTarget = isMaritime ? (diff === 'hard' ? 4 : 3) : 1;
-      if (this._countType(redUnits, 'ASW') < aswTarget && econ.credits >= 295) { this.game.produceUnitFromNode(p, 'ASW'); return; }
-      if (this._countType(redUnits, 'DDG') < ddgTarget && econ.credits >= 370) { this.game.produceUnitFromNode(p, 'DDG'); return; }
-      if (this._countType(redUnits, 'CG') < cgTarget && econ.credits >= 490) { this.game.produceUnitFromNode(p, 'CG'); return; }
-      if (this._countType(redUnits, 'SUB') < subTarget && econ.credits >= 340) { this.game.produceUnitFromNode(p, 'SUB'); return; }
+      const aswTarget = isMaritime ? tgt.asw : Math.min(2, tgt.asw);
+      const ddgTarget = isMaritime ? tgt.ddg : Math.min(3, tgt.ddg);
+      const cgTarget = isMaritime ? tgt.cg : Math.min(2, tgt.cg);
+      const subTarget = isMaritime ? tgt.sub : Math.min(2, tgt.sub);
+      if (this._countType(redUnits, 'ASW') < aswTarget && tryBuild(p, 'ASW')) return;
+      if (this._countType(redUnits, 'DDG') < ddgTarget && tryBuild(p, 'DDG')) return;
+      if (this._countType(redUnits, 'CG') < cgTarget && tryBuild(p, 'CG')) return;
+      if (this._countType(redUnits, 'SUB') < subTarget && tryBuild(p, 'SUB')) return;
     }
 
     // 3. Air Power (AWACS, Drones, Stealth Fighters, Tactical/Heavy Bombers, Dive/Torpedo Bombers, Gunships, C-17)
     if (airbases.length > 0) {
       const ab = airbases[Math.floor(Math.random() * airbases.length)];
-      const ftrTarget = diff === 'hard' ? 10 : 7;
-      const bmbTarget = diff === 'hard' ? 5 : 4;
-      const strTarget = diff === 'hard' ? 3 : 2;
-      if (this._countType(redUnits, 'AWC') < 2 && econ.credits >= 430) { this.game.produceUnitFromNode(ab, 'AWC'); return; }
-      if (this._countType(redUnits, 'DRN') < 3 && econ.credits >= 145) { this.game.produceUnitFromNode(ab, 'DRN'); return; }
-      if (this._countType(redUnits, 'FTR') < ftrTarget && econ.credits >= 280) { this.game.produceUnitFromNode(ab, 'FTR'); return; }
-      if (this._countType(redUnits, 'BMB') < bmbTarget && econ.credits >= 390) { this.game.produceUnitFromNode(ab, 'BMB'); return; }
-      if (this._countType(redUnits, 'STR') < strTarget && econ.credits >= 540) { this.game.produceUnitFromNode(ab, 'STR'); return; }
-      if (this._countType(redUnits, 'DVB') < 3 && econ.credits >= 330) { this.game.produceUnitFromNode(ab, 'DVB'); return; }
-      if (isMaritime && this._countType(redUnits, 'TBM') < 3 && econ.credits >= 310) { this.game.produceUnitFromNode(ab, 'TBM'); return; }
-      if (this._countType(redUnits, 'HEL') < 5 && econ.credits >= 310) { this.game.produceUnitFromNode(ab, 'HEL'); return; }
-      if (this._countType(redUnits, 'C17') < 2 && econ.credits >= 230) { this.game.produceUnitFromNode(ab, 'C17'); return; }
+      if (this._countType(redUnits, 'AWC') < 2 && tryBuild(ab, 'AWC')) return;
+      if (this._countType(redUnits, 'DRN') < 3 && tryBuild(ab, 'DRN')) return;
+      if (this._countType(redUnits, 'FTR') < tgt.ftr && tryBuild(ab, 'FTR')) return;
+      if (this._countType(redUnits, 'BMB') < tgt.bmb && tryBuild(ab, 'BMB')) return;
+      if (this._countType(redUnits, 'STR') < tgt.str && tryBuild(ab, 'STR')) return;
+      if (this._countType(redUnits, 'DVB') < 4 && tryBuild(ab, 'DVB')) return;
+      if (isMaritime && this._countType(redUnits, 'TBM') < 4 && tryBuild(ab, 'TBM')) return;
+      if (this._countType(redUnits, 'HEL') < 6 && tryBuild(ab, 'HEL')) return;
+      if (this._countType(redUnits, 'C17') < 2 && tryBuild(ab, 'C17')) return;
     }
 
     // 4. Balanced Lethal Combined-Arms Ground Forces (MBT + IFV + INF + SAM + MLRS ART + Heavy Siege HART!)
@@ -12553,36 +12848,17 @@ TOS.AICommander = class AICommander {
       const art = this._countType(redUnits, 'ART');
       const hart = this._countType(redUnits, 'HART');
 
-      // Interleaved combined-arms priorities so AI builds Tanks, Artillery, SAMs & Heavy Artillery right alongside Infantry!
-      const mbtTarget = diff === 'hard' ? 36 : 26;
-      const infTarget = diff === 'hard' ? 30 : 22;
-      const ifvTarget = diff === 'hard' ? 22 : 16;
-      const samTarget = diff === 'hard' ? 14 : 10;
-      const artTarget = diff === 'hard' ? 14 : 10;
-      const hartTarget = diff === 'hard' ? 7 : 4;
+      if (mbt < Math.min(tgt.mbt, allow('INF') ? inf + 6 : tgt.mbt) && armorHubs.length > 0 && tryBuild(spawnTank, 'MBT')) return;
+      if (inf < tgt.inf && tryBuild(spawnInf, 'INF')) return;
+      if (ifv < tgt.ifv && tryBuild(spawnTank, 'IFV')) return;
+      if (sam < tgt.sam && tryBuild(spawnTank, 'SAM')) return;
+      if (art < tgt.art && armorHubs.length > 0 && tryBuild(spawnTank, 'ART')) return;
+      if (hart < tgt.hart && armorHubs.length > 0 && tryBuild(spawnTank, 'HART')) return;
 
-      if (mbt < Math.min(mbtTarget, inf + 4) && armorHubs.length > 0 && econ.credits >= 225) {
-        this.game.produceUnitFromNode(spawnTank, 'MBT'); return;
-      }
-      if (inf < infTarget && econ.credits >= 90) {
-        this.game.produceUnitFromNode(spawnInf, 'INF'); return;
-      }
-      if (ifv < ifvTarget && econ.credits >= 155) {
-        this.game.produceUnitFromNode(spawnTank, 'IFV'); return;
-      }
-      if (sam < samTarget && econ.credits >= 175) {
-        this.game.produceUnitFromNode(spawnTank, 'SAM'); return;
-      }
-      if (art < artTarget && armorHubs.length > 0 && econ.credits >= 270) {
-        this.game.produceUnitFromNode(spawnTank, 'ART'); return;
-      }
-      if (hart < hartTarget && armorHubs.length > 0 && econ.credits >= 390) {
-        this.game.produceUnitFromNode(spawnTank, 'HART'); return;
-      }
-      if (econ.credits >= 390 && armorHubs.length > 0) {
-        const r = Math.random();
-        const pick = r < 0.34 ? 'MBT' : (r < 0.56 ? 'IFV' : (r < 0.72 ? 'INF' : (r < 0.86 ? 'ART' : 'HART')));
-        this.game.produceUnitFromNode(spawnTank, pick);
+      const fallbackPool = ['MBT', 'IFV', 'INF', 'ART', 'HART', 'SAM'].filter(c => allow(c));
+      if (fallbackPool.length > 0) {
+        const pick = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+        tryBuild(spawnTank, pick);
       }
     }
   }
@@ -12661,7 +12937,8 @@ TOS.AICommander = class AICommander {
     }
 
     if (this.fortifyTimer > 0) return;
-    this.fortifyTimer = this.game.difficulty === 'hard' ? 20 : 28;
+    const fProf = this.game.getDifficultyProfile ? this.game.getDifficultyProfile() : TOS.DIFFICULTY_PROFILES.standard;
+    this.fortifyTimer = fProf.fortifySec || 24;
 
     const frontNodes = [...redNodes].filter(n => n.type !== 'DEPOT' && n.connectedToSupply).sort((a, b) => a.x - b.x);
     if (frontNodes.length === 0) return;
@@ -12876,12 +13153,13 @@ TOS.AICommander = class AICommander {
 
     blueHubs.sort((a, b) => b.x - a.x);
     const targetNode = blueHubs[Math.floor(Math.random() * Math.min(3, blueHubs.length))];
-    const waveSize = Math.min(readyBombers.length, this.game.difficulty === 'hard' ? 5 : 3);
+    const prof = this.game.getDifficultyProfile ? this.game.getDifficultyProfile() : TOS.DIFFICULTY_PROFILES.standard;
+    const waveSize = Math.min(readyBombers.length, prof.bomberWave || 3);
 
     for (let i = 0; i < waveSize; i++) readyBombers[i].orderAttackNode(map, targetNode);
 
     const readyEscorts = redUnits.filter(u => u.type === 'FTR' && (u.state === 'parked' || u.state === 'idle') && u.fuel > 60);
-    for (let i = 0; i < Math.min(3, readyEscorts.length); i++) {
+    for (let i = 0; i < Math.min(Math.max(3, Math.ceil(waveSize * 0.6)), readyEscorts.length); i++) {
       readyEscorts[i].orderEscort(readyBombers[i % waveSize], i);
       readyEscorts[i].state = 'escort';
     }
@@ -12900,11 +13178,13 @@ TOS.AICommander = class AICommander {
     if (neutralOrWeak.length === 0) return;
     const target = neutralOrWeak[Math.floor(Math.random() * neutralOrWeak.length)];
 
-    // Drop 2 Infantry + 1 IFV airborne assault team (respects Troop Point Cap when active!)
+    // Drop 2 Infantry + 1 IFV airborne assault team (respects Custom Allowed Units & Troop Point Cap!)
     let loadedAny = 0;
     for (const code of ['INF', 'INF', 'IFV']) {
       if (c17.cargoUnits.length >= c17.spec.cargoCapacity) break;
+      if (this.game.isUnitTypeAllowed && !this.game.isUnitTypeAllowed(code)) continue;
       if (TOS.TroopPointCap && !TOS.TroopPointCap.canRecruit(this.game, 'red', code, false)) continue;
+      if (this.game._checkCustomPointCap && !this.game._checkCustomPointCap('red', code, false)) continue;
       const troop = new TOS.Unit(this.game.nextUnitId++, code, 'red', c17.x, c17.y, c17.homeNodeId);
       c17.cargoUnits.push(troop.serialize());
       loadedAny++;
@@ -12992,7 +13272,8 @@ TOS.AICommander = class AICommander {
       }
 
       // 3. Launch decisive Combined-Arms Assault (Tanks + IFVs + Infantry + SAM cover!)
-      const groupSize = Math.min(assaultUnits.length, this.game.difficulty === 'hard' ? 28 : 20);
+      const prof = this.game.getDifficultyProfile ? this.game.getDifficultyProfile() : TOS.DIFFICULTY_PROFILES.standard;
+      const groupSize = Math.min(assaultUnits.length, prof.assaultSize || 20);
       const cols = Math.ceil(Math.sqrt(groupSize));
       for (let i = 0; i < groupSize; i++) {
         const gx = (i % cols) - (cols - 1) * 0.5;
@@ -13008,6 +13289,7 @@ TOS.AICommander = class AICommander {
 
 </script>
   <script>
+// === saveManager.js ===
 // THEATER OF SUPPLY — Persistent Memory Engine
 // Resilient IndexedDB + localStorage Auto-Fallback, Rolling 3-Slot Auto-Save (Overwrites Oldest) + Manual Saves + .JSON Backups
 window.TOS = window.TOS || {};
@@ -13296,6 +13578,7 @@ TOS.SaveManager = class SaveManager {
 
 </script>
   <script>
+// === renderer.js ===
 // THEATER OF SUPPLY v4 — Organic Satellite-Topographic Map Renderer
 // Continuous Pixel-Blended Biomes, 3D Hillshading, Contours, Smooth Rivers/Roads/Rails, Urban Footprints, Smooth Fog & Marching-Squares Frontlines
 window.TOS = window.TOS || {};
@@ -16976,6 +17259,7 @@ TOS.Renderer = class Renderer {
 
 </script>
   <script>
+// === ui.js ===
 // THEATER OF SUPPLY v5 — Global Quick-Buy, Linked Movement [G], Troop Airlift, EWR Alerts, Missions & Save Manager
 window.TOS = window.TOS || {};
 
@@ -17238,11 +17522,156 @@ TOS.UIController = class UIController {
       this.selectedCampaignId = 'random_theater';
       this._renderCampaignCards();
     };
+
+    // Custom Match Rules Modal Wiring (Points, Money/Min, AI Tier, Supply Drain & Allowed Troops!)
+    const allSelectableCodes = () => Object.values(TOS.UNIT_TYPES).filter(s => s.code !== 'AIR').map(s => s.code);
+    this.customRulesDraft = {
+      enabled: false,
+      aiTier: 'hard',
+      blueStartCredits: 4500,
+      redStartCredits: 10500,
+      blueBonusPerMin: 0,
+      redBonusPerMin: 0,
+      blueIncomeMult: 1.0,
+      redIncomeMult: 2.0,
+      supplyBurnMult: 1.0,
+      usePointCap: true,
+      bluePointCap: 500,
+      redPointCap: 500,
+      allowedUnits: allSelectableCodes()
+    };
+
+    const renderCustomUnitsGrid = () => {
+      const grid = $('crUnitsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const allowedSet = new Set(this.customRulesDraft.allowedUnits || allSelectableCodes());
+      for (const spec of Object.values(TOS.UNIT_TYPES)) {
+        if (spec.code === 'AIR') continue;
+        const checked = allowedSet.has(spec.code);
+        const lbl = document.createElement('label');
+        lbl.className = 'custom-unit-pill' + (checked ? '' : ' disabled-unit');
+        lbl.innerHTML = `<input type="checkbox" data-unit-code="${spec.code}" ${checked ? 'checked' : ''} /><span><b>${spec.code}</b> · ${spec.name}</span>`;
+        const cb = lbl.querySelector('input');
+        cb.onchange = () => {
+          if (cb.checked) allowedSet.add(spec.code);
+          else allowedSet.delete(spec.code);
+          lbl.classList.toggle('disabled-unit', !cb.checked);
+          this.customRulesDraft.allowedUnits = Array.from(allowedSet);
+          updateCrSummary();
+        };
+        grid.appendChild(lbl);
+      }
+      updateCrSummary();
+    };
+
+    const updateCrSummary = () => {
+      const el = $('crSummaryTxt');
+      if (!el) return;
+      const n = (this.customRulesDraft.allowedUnits || []).length;
+      const tot = allSelectableCodes().length;
+      el.textContent = `${n}/${tot} unit types enabled`;
+    };
+
+    const openCustomRulesModal = () => {
+      const ov = $('customRulesModalOverlay');
+      if (!ov) return;
+      const d = this.customRulesDraft;
+      if ($('crAiTier')) $('crAiTier').value = d.aiTier || 'hard';
+      if ($('crSupplyBurn')) $('crSupplyBurn').value = String(d.supplyBurnMult || 1.0);
+      if ($('crUsePointCap')) $('crUsePointCap').checked = !!d.usePointCap;
+      if ($('crBluePoints')) $('crBluePoints').value = d.bluePointCap;
+      if ($('crRedPoints')) $('crRedPoints').value = d.redPointCap;
+      if ($('crBlueStart')) $('crBlueStart').value = d.blueStartCredits;
+      if ($('crRedStart')) $('crRedStart').value = d.redStartCredits;
+      if ($('crBlueBonusMin')) $('crBlueBonusMin').value = d.blueBonusPerMin;
+      if ($('crRedBonusMin')) $('crRedBonusMin').value = d.redBonusPerMin;
+      if ($('crBlueIncomeMult')) $('crBlueIncomeMult').value = d.blueIncomeMult;
+      if ($('crRedIncomeMult')) $('crRedIncomeMult').value = d.redIncomeMult;
+      renderCustomUnitsGrid();
+      ov.classList.remove('hidden');
+    };
+
+    const applyCustomPresets = (preset) => {
+      const all = allSelectableCodes();
+      if (preset === 'all') {
+        this.customRulesDraft.allowedUnits = all;
+      } else if (preset === 'ground') {
+        this.customRulesDraft.allowedUnits = ['INF','IFV','SCT','ENG','MBT','ART','HART','SAM','EWR','TRK','TRN'];
+      } else if (preset === 'ww1') {
+        this.customRulesDraft.allowedUnits = ['INF','SCT','ENG','ART','HART','TRK','TRN','CRG','LST','DDG'];
+      } else if (preset === 'armor') {
+        this.customRulesDraft.allowedUnits = ['INF','IFV','MBT','ART','HART','SAM','EWR','ENG','TRK','TRN'];
+      } else if (preset === 'nosuper') {
+        this.customRulesDraft.allowedUnits = all.filter(c => c !== 'STR' && c !== 'HART' && c !== 'CVN' && c !== 'SUB');
+      }
+      renderCustomUnitsGrid();
+    };
+
+    if ($('selectDifficulty')) {
+      $('selectDifficulty').onchange = (e) => {
+        if (e.target.value === 'custom') openCustomRulesModal();
+      };
+    }
+    if ($('btnOpenCustomRules')) {
+      $('btnOpenCustomRules').onclick = () => {
+        if ($('selectDifficulty')) $('selectDifficulty').value = 'custom';
+        openCustomRulesModal();
+      };
+    }
+    if ($('btnCloseCustomRules')) {
+      $('btnCloseCustomRules').onclick = () => $('customRulesModalOverlay').classList.add('hidden');
+    }
+    if ($('btnResetCustomRules')) {
+      $('btnResetCustomRules').onclick = () => {
+        this.customRulesDraft = {
+          enabled: true, aiTier: 'hard',
+          blueStartCredits: 4500, redStartCredits: 10500,
+          blueBonusPerMin: 0, redBonusPerMin: 0,
+          blueIncomeMult: 1.0, redIncomeMult: 2.0,
+          supplyBurnMult: 1.0, usePointCap: true,
+          bluePointCap: 500, redPointCap: 500,
+          allowedUnits: allSelectableCodes()
+        };
+        openCustomRulesModal();
+      };
+    }
+    if ($('btnApplyCustomRules')) {
+      $('btnApplyCustomRules').onclick = () => {
+        const allowed = Array.from(document.querySelectorAll('#crUnitsGrid input[type="checkbox"]:checked')).map(el => el.dataset.unitCode);
+        if (allowed.length === 0) {
+          alert('Select at least 1 allowed unit type!');
+          return;
+        }
+        this.customRulesDraft = {
+          enabled: true,
+          aiTier: $('crAiTier').value,
+          supplyBurnMult: parseFloat($('crSupplyBurn').value) || 1.0,
+          usePointCap: !!$('crUsePointCap').checked,
+          bluePointCap: Math.max(50, parseInt($('crBluePoints').value, 10) || 500),
+          redPointCap: Math.max(50, parseInt($('crRedPoints').value, 10) || 500),
+          blueStartCredits: Math.max(0, parseInt($('crBlueStart').value, 10) || 0),
+          redStartCredits: Math.max(0, parseInt($('crRedStart').value, 10) || 0),
+          blueBonusPerMin: Math.max(0, parseInt($('crBlueBonusMin').value, 10) || 0),
+          redBonusPerMin: Math.max(0, parseInt($('crRedBonusMin').value, 10) || 0),
+          blueIncomeMult: Math.max(0.25, parseFloat($('crBlueIncomeMult').value) || 1.0),
+          redIncomeMult: Math.max(0.25, parseFloat($('crRedIncomeMult').value) || 1.0),
+          allowedUnits: allowed
+        };
+        if ($('selectDifficulty')) $('selectDifficulty').value = 'custom';
+        $('customRulesModalOverlay').classList.add('hidden');
+      };
+    }
+    document.querySelectorAll('[data-cr-preset]').forEach(btn => {
+      btn.onclick = () => applyCustomPresets(btn.dataset.crPreset);
+    });
+
     $('btnStartCampaign').onclick = () => {
       const diff = $('selectDifficulty').value;
       const seed = $('inputSeed').value.trim() || ('OP-' + Math.floor(10000 + Math.random() * 89999));
       const autoInt = parseInt($('selectAutoInterval').value, 10);
-      this.game.startNewCampaign(this.selectedCampaignId, seed, diff, autoInt);
+      const cr = (diff === 'custom') ? { ...this.customRulesDraft, enabled: true } : null;
+      this.game.startNewCampaign(this.selectedCampaignId, seed, diff, autoInt, cr);
       this.hideMainMenu();
     };
     $('btnContinueLatest').onclick = async () => {
@@ -17259,7 +17688,7 @@ TOS.UIController = class UIController {
         $('endModalOverlay').classList.add('hidden');
         this.game.modalFrozen = false;
         this.game.sandboxContinue = false;
-        this.game.startNewCampaign(this.game.map.campaignId, '', this.game.difficulty, this.game.autoSaveInterval);
+        this.game.startNewCampaign(this.game.map.campaignId, '', this.game.difficulty, this.game.autoSaveInterval, this.game.customRules);
       };
     }
     $('btnEndKeepPlaying').onclick = () => {
@@ -17353,6 +17782,7 @@ TOS.UIController = class UIController {
 
     for (const spec of Object.values(TOS.UNIT_TYPES)) {
       if (spec.qbCat !== this.qbCategory) continue;
+      if (this.game.isUnitTypeAllowed && !this.game.isUnitTypeAllowed(spec.code)) continue;
       const btn = document.createElement('button');
       btn.className = 'qb-card';
       btn.dataset.qbcost = String(spec.cost);
@@ -17485,6 +17915,11 @@ TOS.UIController = class UIController {
   loadCargoSlot(unitId, type = 'INF') {
     const u = this.game.units.find(x => x.id === unitId && !x.dead);
     if (!u) return false;
+    if (this.game.isUnitTypeAllowed && !this.game.isUnitTypeAllowed(type)) {
+      this.pushEvent(`⚙ Custom Rules: ${type} is disabled in this match!`, 'warn');
+      return false;
+    }
+    if (this.game._checkCustomPointCap && !this.game._checkCustomPointCap(u.faction, type, u.faction === 'blue')) return false;
     const loadBase = this._findTransportLoadBase(u);
     if (!loadBase) {
       const reqPlace = u.spec.domain === 'naval'
@@ -19966,6 +20401,35 @@ TOS.UIController = class UIController {
     this.refreshControlGroupBar();
     this._updateQuickBuyButtonStates();
 
+    // If Custom Mode Point Cap is enabled on standard index.html (without troopPointCap.js), still show live PTS pill!
+    if (!TOS.TroopPointCap && this.game.customRules && this.game.customRules.enabled) {
+      let pill = document.getElementById('resPointCapPill');
+      if (this.game.customRules.usePointCap) {
+        if (!pill) {
+          const armyPill = document.getElementById('btnSelectAllArmy');
+          if (armyPill && armyPill.parentElement) {
+            pill = document.createElement('button');
+            pill.id = 'resPointCapPill';
+            pill.className = 'res-pill army-pill';
+            pill.innerHTML = `<span class="res-icon">⚖</span><span class="res-label">PTS</span><strong id="resPointCapText">0/500</strong>`;
+            armyPill.parentElement.insertBefore(pill, armyPill.nextSibling);
+          }
+        }
+        if (pill) {
+          pill.classList.remove('hidden');
+          const used = this.game._getUsedPointsFallback('blue');
+          const max = Math.max(50, Number(this.game.customRules.bluePointCap) || 500);
+          const txt = document.getElementById('resPointCapText');
+          if (txt) {
+            txt.textContent = `${used}/${max}`;
+            txt.style.color = used >= max ? '#fb7185' : (used >= max * 0.85 ? '#fbbf24' : '#a7f3d0');
+          }
+        }
+      } else if (pill) {
+        pill.classList.add('hidden');
+      }
+    }
+
     if (this.selectedNodeId || this.selectedStructId || this.selectedTrenchId || this.selectedBridgeId || this.selectedUnits.length > 0) {
       this.refreshInspectorOnly();
       this.updateActionButtonStates();
@@ -20409,6 +20873,7 @@ TOS.UIController = class UIController {
           if (spec.isAirDrop && !spec.isAirSupplyChopper) continue;
           if (!spec.facility.includes(n.type)) continue;
           if (spec.domain === 'rail' && !n.hasRail) continue;
+          if (this.game.isUnitTypeAllowed && !this.game.isUnitTypeAllowed(spec.code)) continue;
 
           const card = document.createElement('button');
           card.className = 'action-card';
@@ -21470,6 +21935,7 @@ TOS.UIController = class UIController {
 
 </script>
   <script>
+// === main.js ===
 // THEATER OF SUPPLY v5 — Core Engine, Global Quick-Buy, Operational Missions, EWR Air-Raid Detection & Massive Armies
 window.TOS = window.TOS || {};
 
@@ -21490,6 +21956,7 @@ TOS.GameEngine = class GameEngine {
     this.speed = 1;
     this.battlegroups = []; // V6: { id, name, color }
     this.difficulty = 'standard';
+    this.customRules = null;
     this.gameMinutes = 360;
     this.sandboxContinue = false;
 
@@ -21525,8 +21992,94 @@ TOS.GameEngine = class GameEngine {
     requestAnimationFrame(t => this.loop(t));
   }
 
-  startNewCampaign(campaignId, seedStr, difficulty, autoSaveInterval) {
+  getDifficultyProfile() {
+    const profiles = TOS.DIFFICULTY_PROFILES || {};
+    if (this.difficulty === 'custom' && this.customRules && this.customRules.enabled) {
+      const tier = this.customRules.aiTier || 'hard';
+      return profiles[tier] || profiles.hard || profiles.standard;
+    }
+    return profiles[this.difficulty] || profiles.standard;
+  }
+
+  getEconomySettings() {
+    const prof = this.getDifficultyProfile();
+    if (this.customRules && this.customRules.enabled) {
+      const cr = this.customRules;
+      return {
+        blueStart: Math.max(0, Number(cr.blueStartCredits) || prof.blueStartCredits),
+        redStart: Math.max(0, Number(cr.redStartCredits) || prof.redStartCredits),
+        blueIncomeMult: Math.max(0.1, Number(cr.blueIncomeMult) || 1.0),
+        redIncomeMult: Math.max(0.1, Number(cr.redIncomeMult) || prof.redIncomeMult),
+        blueBonusPerMin: Math.max(0, Number(cr.blueBonusPerMin) || 0),
+        redBonusPerMin: Math.max(0, Number(cr.redBonusPerMin) || 0),
+        supplyBurnMult: Math.max(0.2, Number(cr.supplyBurnMult) || 1.0)
+      };
+    }
+    return {
+      blueStart: prof.blueStartCredits,
+      redStart: prof.redStartCredits,
+      blueIncomeMult: prof.blueIncomeMult,
+      redIncomeMult: prof.redIncomeMult,
+      blueBonusPerMin: 0,
+      redBonusPerMin: 0,
+      supplyBurnMult: prof.supplyBurnMult
+    };
+  }
+
+  isUnitTypeAllowed(type) {
+    if (!type || type === 'AIR') return true;
+    if (this.customRules && this.customRules.enabled && Array.isArray(this.customRules.allowedUnits)) {
+      return this.customRules.allowedUnits.includes(type);
+    }
+    return true;
+  }
+
+  // Fallback Point Cap checker for Custom Mode when running standard index.html (without troopPointCap.js)
+  _getUnitPointValue(type) {
+    if (TOS.TroopPointCap) return TOS.TroopPointCap.getUnitPoints(type);
+    const tbl = {
+      INF: 2, ENG: 2, SCT: 2, IFV: 3, SAM: 4, EWR: 3, MBT: 5, ART: 5, HART: 7,
+      DRN: 2, TRP: 3, C17: 4, CHK: 0, HEL: 4, FTR: 5, TBM: 5, DVB: 5, AWC: 5, BMB: 6, STR: 8, AIR: 0,
+      LST: 4, ASW: 5, DDG: 6, SUB: 6, CG: 8, CVN: 12,
+      TRK: 0, TRN: 0, CRG: 0
+    };
+    return tbl[type] !== undefined ? tbl[type] : 2;
+  }
+
+  _getUsedPointsFallback(faction = 'blue') {
+    if (TOS.TroopPointCap) return TOS.TroopPointCap.getUsedPoints(this, faction);
+    let total = 0;
+    for (const u of this.units) {
+      if (u.dead || u.faction !== faction || u.isFobShuttle || u.isLineShuttle) continue;
+      total += this._getUnitPointValue(u.type);
+      if (Array.isArray(u.cargoUnits)) {
+        for (const c of u.cargoUnits) total += this._getUnitPointValue(c.type);
+      }
+    }
+    return total;
+  }
+
+  _checkCustomPointCap(faction, unitType, notifyPlayer = false) {
+    if (TOS.TroopPointCap) return true; // Handled by troopPointCap.js wrapper!
+    if (!this.customRules || !this.customRules.enabled || !this.customRules.usePointCap) return true;
+    const costPts = this._getUnitPointValue(unitType);
+    if (costPts <= 0) return true;
+    const used = this._getUsedPointsFallback(faction);
+    const max = faction === 'blue'
+      ? Math.max(50, Number(this.customRules.bluePointCap) || 500)
+      : Math.max(50, Number(this.customRules.redPointCap) || 500);
+    if (used + costPts <= max) return true;
+    if (notifyPlayer && faction === 'blue' && this.ui) {
+      this.ui.pushEvent(`⚖ CUSTOM POINT CAP REACHED (${used}/${max} pts): Cannot recruit ${unitType} (${costPts}pt)!`, 'warn');
+    }
+    return false;
+  }
+
+  startNewCampaign(campaignId, seedStr, difficulty, autoSaveInterval, customRules = null) {
     this.difficulty = difficulty || 'standard';
+    this.customRules = (customRules && customRules.enabled)
+      ? JSON.parse(JSON.stringify(customRules))
+      : null;
     this.autoSaveInterval = (autoSaveInterval === undefined || isNaN(autoSaveInterval)) ? 60 : autoSaveInterval;
     this.autoSaveElapsed = 0;
     this.gameMinutes = 360;
@@ -21545,9 +22098,9 @@ TOS.GameEngine = class GameEngine {
     this.logistics = new TOS.LogisticsEngine(this);
     this.ai = new TOS.AICommander(this);
 
-    const startCreds = difficulty === 'relaxed' ? 6000 : 4500;
-    this.logistics.economy.blue.credits = startCreds;
-    this.logistics.economy.red.credits = difficulty === 'hard' ? 9800 : (difficulty === 'relaxed' ? 4800 : 7200);
+    const econCfg = this.getEconomySettings();
+    this.logistics.economy.blue.credits = econCfg.blueStart;
+    this.logistics.economy.red.credits = econCfg.redStart;
 
     this._spawnInitialForces('blue');
     this._spawnInitialForces('red');
@@ -21581,7 +22134,9 @@ TOS.GameEngine = class GameEngine {
 
     const camp = TOS.CAMPAIGNS.find(c => c.id === campaignId) || TOS.CAMPAIGNS[0];
     const randTag = this.map.randomMeta ? ` · ${this.map.randomMeta.style.toUpperCase()} / ${this.map.randomMeta.biome.toUpperCase()}` : '';
-    this.ui.pushEvent(`Campaign Launched: ${camp.name} · Seed: ${this.map.seedStr}${randTag}`, 'success', blueCap.x, blueCap.y);
+    const diffProf = this.getDifficultyProfile();
+    const modeTag = (this.customRules && this.customRules.enabled) ? ` · CUSTOM (${diffProf.label})` : ` · ${diffProf.label}`;
+    this.ui.pushEvent(`Campaign Launched: ${camp.name} · Seed: ${this.map.seedStr}${randTag}${modeTag}`, 'success', blueCap.x, blueCap.y);
     this.ui.pushEvent('INTEL BRIEFING: All enemy forces & bases are SECRET! Send Recon Drones, AWACS & Scouts to relay targets back to your bases.', 'info');
 
     if (this.autoSaveInterval > 0) this.triggerRollingAutoSave('Campaign Start');
@@ -21709,14 +22264,28 @@ TOS.GameEngine = class GameEngine {
       });
     }
 
-    // Reinforce OPFOR frontline garrisons on Standard / Hard so enemy positions put up a fierce combined-arms fight!
-    if (faction === 'red' && this.difficulty !== 'relaxed') {
-      const hard = this.difficulty === 'hard';
+    // Reinforce OPFOR frontline garrisons on Standard / Hard / Brutal / Nightmare so higher difficulties are a real fight!
+    const prof = this.getDifficultyProfile();
+    const tierId = prof ? prof.id : this.difficulty;
+    if (faction === 'red' && tierId !== 'relaxed') {
+      const hard = (tierId === 'hard' || tierId === 'brutal' || tierId === 'nightmare');
+      const brutal = (tierId === 'brutal' || tierId === 'nightmare');
+      const nightmare = (tierId === 'nightmare');
       if (cap) {
         this.spawnUnit('HART', 'red', cap.x + offset * 0.45, cap.y, cap.id);
         this.spawnUnit('MBT', 'red', cap.x + offset * 1.4, cap.y - 72, cap.id);
         this.spawnUnit('MBT', 'red', cap.x + offset * 1.4, cap.y + 72, cap.id);
         if (hard) this.spawnUnit('HART', 'red', cap.x + offset * 0.45, cap.y + 68, cap.id);
+        if (brutal) {
+          this.spawnUnit('MBT', 'red', cap.x + offset * 1.5, cap.y, cap.id);
+          this.spawnUnit('ART', 'red', cap.x + offset * 0.45, cap.y - 68, cap.id);
+          this.spawnUnit('SAM', 'red', cap.x - offset * 0.3, cap.y, cap.id);
+        }
+        if (nightmare) {
+          this.spawnUnit('HART', 'red', cap.x + offset * 0.35, cap.y - 95, cap.id);
+          this.spawnUnit('MBT', 'red', cap.x + offset * 1.65, cap.y - 36, cap.id);
+          this.spawnUnit('MBT', 'red', cap.x + offset * 1.65, cap.y + 36, cap.id);
+        }
       }
       for (const c of cities) {
         this.spawnUnit('INF', 'red', c.x + offset * 0.95, c.y - 45, c.id);
@@ -21728,22 +22297,58 @@ TOS.GameEngine = class GameEngine {
           this.spawnUnit('HART', 'red', c.x + offset * 0.35, c.y + 45, c.id);
           this.spawnUnit('SAM', 'red', c.x - offset * 0.3, c.y - 60, c.id);
         }
+        if (brutal) {
+          this.spawnUnit('MBT', 'red', c.x + offset * 1.35, c.y - 42, c.id);
+          this.spawnUnit('IFV', 'red', c.x + offset * 1.1, c.y + 55, c.id);
+        }
+        if (nightmare) {
+          this.spawnUnit('HART', 'red', c.x + offset * 0.25, c.y - 55, c.id);
+          this.spawnUnit('SAM', 'red', c.x - offset * 0.3, c.y + 60, c.id);
+        }
       }
       for (const ab of armorBases) {
         this.spawnUnit('MBT', 'red', ab.x + offset * 1.05, ab.y, ab.id);
         this.spawnUnit('HART', 'red', ab.x + offset * 0.35, ab.y - 44, ab.id);
+        if (brutal) this.spawnUnit('MBT', 'red', ab.x + offset * 1.15, ab.y + 36, ab.id);
+        if (nightmare) this.spawnUnit('ART', 'red', ab.x + offset * 0.35, ab.y + 44, ab.id);
       }
       for (const t of towns) {
         this.spawnUnit('IFV', 'red', t.x + offset * 0.9, t.y + 30, t.id);
         this.spawnUnit('SAM', 'red', t.x, t.y - 48, t.id);
         if (hard) this.spawnUnit('MBT', 'red', t.x + offset * 0.65, t.y - 30, t.id);
+        if (nightmare) this.spawnUnit('INF', 'red', t.x + offset * 0.8, t.y + 52, t.id);
       }
       for (const ab of airbases) {
         this.spawnUnit('FTR', 'red', ab.x, ab.y - 32, ab.id);
         this.spawnUnit('BMB', 'red', ab.x - 32, ab.y - 18, ab.id);
         this.spawnUnit('DVB', 'red', ab.x + 28, ab.y + 22, ab.id);
         this.spawnUnit('TBM', 'red', ab.x - 28, ab.y + 22, ab.id);
+        if (brutal) {
+          this.spawnUnit('FTR', 'red', ab.x + 28, ab.y - 32, ab.id);
+          this.spawnUnit('STR', 'red', ab.x - 28, ab.y + 32, ab.id);
+        }
+        if (nightmare) {
+          this.spawnUnit('FTR', 'red', ab.x - 28, ab.y - 32, ab.id);
+          this.spawnUnit('BMB', 'red', ab.x + 32, ab.y + 32, ab.id);
+        }
       }
+      if (brutal) {
+        for (const p of ports.slice(0, 2)) {
+          const extraFleet = nightmare ? ['CG', 'SUB', 'ASW', 'DDG'] : ['CG', 'SUB'];
+          extraFleet.forEach((code, idx) => {
+            const seaTile = this.map.findNavalSpawnTile(p.tx, p.ty, idx + 5, 16);
+            if (seaTile) {
+              const sc = this.map.tileCenter(seaTile.tx, seaTile.ty);
+              this.spawnUnit(code, 'red', sc.x, sc.y, p.id);
+            }
+          });
+        }
+      }
+    }
+
+    // If Custom Mode restricts allowed unit types, filter initial starting forces so ONLY allowed troops start on the map!
+    if (this.customRules && this.customRules.enabled && Array.isArray(this.customRules.allowedUnits)) {
+      this.units = this.units.filter(u => u.faction !== faction || this.isUnitTypeAllowed(u.type));
     }
   }
 
@@ -21970,6 +22575,11 @@ TOS.GameEngine = class GameEngine {
 
   produceUnitFromNode(node, type) {
     if (!node) return null;
+    if (!this.isUnitTypeAllowed(type)) {
+      if (node.owner === 'blue' && this.ui) this.ui.pushEvent(`⚙ Custom Rules: ${type} is disabled in this match!`, 'warn');
+      return null;
+    }
+    if (!this._checkCustomPointCap(node.owner, type, node.owner === 'blue')) return null;
     const atk = this.isNodeUnderAttack(node);
     if (atk.locked) return null;
     const spec = TOS.UNIT_TYPES[type];
@@ -22165,6 +22775,7 @@ TOS.GameEngine = class GameEngine {
     return {
       version: 14,
       difficulty: this.difficulty,
+      customRules: this.customRules ? JSON.parse(JSON.stringify(this.customRules)) : null,
       gameMinutes: this.gameMinutes,
       autoSaveInterval: this.autoSaveInterval,
       nextUnitId: this.nextUnitId,
@@ -22184,6 +22795,7 @@ TOS.GameEngine = class GameEngine {
   loadFromSaveRecord(rec) {
     const p = rec.payload;
     this.difficulty = p.difficulty || 'standard';
+    this.customRules = p.customRules ? JSON.parse(JSON.stringify(p.customRules)) : null;
     this.gameMinutes = p.gameMinutes || 360;
     this.autoSaveInterval = p.autoSaveInterval !== undefined ? p.autoSaveInterval : 60;
     this.autoSaveElapsed = 0;
@@ -22362,6 +22974,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
 </script>
   <script>
+// === troopPointCap.js ===
 // =============================================================================
 // THEATER OF SUPPLY — EXPERIMENTAL TROOP POINT CAP MODULE (SEPARATE TEST FILE)
 // =============================================================================
@@ -22382,7 +22995,9 @@ window.addEventListener('DOMContentLoaded', () => {
     RED_CAP_BY_DIFFICULTY: {
       relaxed: 420,
       standard: 500,
-      hard: 620
+      hard: 640,
+      brutal: 780,
+      nightmare: 950
     },
 
     // Point cost per unit type (automated FOB/drawn-line shuttles & supply drop planes cost 0 so logistics never deadlocks)
@@ -22433,10 +23048,25 @@ window.addEventListener('DOMContentLoaded', () => {
       return (this.UNIT_POINTS[type] !== undefined) ? this.UNIT_POINTS[type] : 2;
     },
 
+    isActiveForGame(game) {
+      if (game && game.customRules && game.customRules.enabled) {
+        return !!game.customRules.usePointCap;
+      }
+      return !!this.ENABLED;
+    },
+
     getMaxPoints(game, faction = 'blue') {
+      if (game && game.customRules && game.customRules.enabled) {
+        return faction === 'blue'
+          ? Math.max(50, Number(game.customRules.bluePointCap) || this.BLUE_POINT_CAP)
+          : Math.max(50, Number(game.customRules.redPointCap) || 500);
+      }
       if (faction === 'blue') return this.BLUE_POINT_CAP;
       const diff = (game && game.difficulty) || 'standard';
-      return this.RED_CAP_BY_DIFFICULTY[diff] || 240;
+      if (this.RED_CAP_BY_DIFFICULTY[diff] !== undefined) return this.RED_CAP_BY_DIFFICULTY[diff];
+      const prof = game && game.getDifficultyProfile ? game.getDifficultyProfile() : null;
+      if (prof && prof.redPointCap) return prof.redPointCap;
+      return 500;
     },
 
     // Counts ALL living units + embarked cargo units aboard transports (excludes automated supply shuttles)
@@ -22457,7 +23087,7 @@ window.addEventListener('DOMContentLoaded', () => {
     },
 
     canRecruit(game, faction, unitType, notifyPlayer = false) {
-      if (!this.ENABLED) return true;
+      if (!this.isActiveForGame(game)) return true;
       const costPts = this.getUnitPoints(unitType);
       if (costPts <= 0) return true;
       const used = this.getUsedPoints(game, faction);
@@ -22511,9 +23141,15 @@ window.addEventListener('DOMContentLoaded', () => {
     },
 
     updateHud(game) {
-      if (!this.ENABLED || !game || !game.active) return;
+      if (!game || !game.active) return;
+      const existing = typeof document !== 'undefined' ? document.getElementById('resPointCapPill') : null;
+      if (!this.isActiveForGame(game)) {
+        if (existing) existing.classList.add('hidden');
+        return;
+      }
       const pill = this._ensureHudPill(game);
       if (!pill) return;
+      pill.classList.remove('hidden');
       const txt = document.getElementById('resPointCapText');
       if (!txt) return;
       const used = this.getUsedPoints(game, 'blue');
